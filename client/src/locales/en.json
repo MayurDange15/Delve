@@ -1,0 +1,14 @@
+{
+  "appTitle": "Feynman Research Studio",
+  "subtitle": "Multi-agent autonomous research engine powered by Gemini 2.0",
+  "queryPlaceholder": "Enter paper URL, topic, arXiv ID, or code repository link...",
+  "selectWorkflow": "Select Workflow Engine",
+  "targetLanguage": "Output Language",
+  "executeBtn": "Run Research Pipeline",
+  "running": "Agent Pipeline Active...",
+  "creditsLabel": "Credits required",
+  "thoughtProcess": "Sub-Agent Thought Stream",
+  "finalReport": "Synthesized Report",
+  "citations": "Verified Grounded Sources",
+  "noJob": "Submit a query above to initiate multi-agent research."
+}
