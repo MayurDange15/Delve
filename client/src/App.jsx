@@ -1,29 +1,40 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import HomePage from "./pages/HomePage";
-import ResearchStudio from "./pages/ResearchStudio";
+
+// Code splitting / Lazy loading route components to reduce initial bundle size
+const HomePage = lazy(() => import("./pages/HomePage"));
+const ResearchStudio = lazy(() => import("./pages/ResearchStudio"));
+
+const LoadingFallback = () => (
+  <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center text-xs">
+    <span className="material-symbols-outlined animate-spin text-cyan-400 text-2xl mr-2">
+      sync
+    </span>
+    Loading...
+  </div>
+);
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const checkUserSession = async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        const data = await res.json();
+        if (data.success && data.user) {
+          setUser(data.user);
+        }
+      } catch (err) {
+        console.log("No active session found", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     checkUserSession();
   }, []);
-
-  const checkUserSession = async () => {
-    try {
-      const res = await fetch("/api/auth/me");
-      const data = await res.json();
-      if (data.success && data.user) {
-        setUser(data.user);
-      }
-    } catch (err) {
-      console.log("No active session found", err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -57,28 +68,30 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              user={user}
-              onLogin={handleLogin}
-              onLogout={handleLogout}
-            />
-          }
-        />
-        <Route
-          path="/studio"
-          element={
-            <ResearchStudio
-              userBalance={user?.creditBalance ?? 100}
-              onBalanceUpdate={handleBalanceUpdate}
-            />
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<LoadingFallback />}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                user={user}
+                onLogin={handleLogin}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
+            path="/studio"
+            element={
+              <ResearchStudio
+                userBalance={user?.creditBalance ?? 100}
+                onBalanceUpdate={handleBalanceUpdate}
+              />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
