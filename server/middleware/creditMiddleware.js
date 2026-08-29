@@ -28,6 +28,14 @@ export const checkAndDeductCredits = async (req, res, next) => {
   }
 
   const cost = WORKFLOW_COSTS[workflow];
+
+  // If MongoDB is not connected (e.g. running without MONGO_URI in demo mode)
+  if (mongoose.connection.readyState !== 1) {
+    req.deductedCost = cost;
+    req.remainingCredits = 100 - cost;
+    return next();
+  }
+
   const session = await mongoose.startSession();
 
   try {
@@ -81,12 +89,10 @@ export const checkAndDeductCredits = async (req, res, next) => {
       await session.abortTransaction();
     }
     session.endSession();
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Credit verification failed",
-        error: error.message,
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Credit verification failed",
+      error: error.message,
+    });
   }
 };

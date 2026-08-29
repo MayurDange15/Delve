@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import ResearchJob from "../models/ResearchJob.js";
 import User from "../models/User.js";
 import CreditTransaction from "../models/CreditTransaction.js";
@@ -29,18 +30,20 @@ export const runWorkflowStream = async (req, res) => {
   let job = null;
 
   try {
-    job = await ResearchJob.create({
-      userId,
-      workflow,
-      title: title || `${workflow}: ${query.slice(0, 30)}...`,
-      query,
-      targetLanguage,
-      creditCost: cost,
-      status: "processing",
-    });
+    if (mongoose.connection.readyState === 1) {
+      job = await ResearchJob.create({
+        userId,
+        workflow,
+        title: title || `${workflow}: ${query.slice(0, 30)}...`,
+        query,
+        targetLanguage,
+        creditCost: cost,
+        status: "processing",
+      });
+    }
 
     sendEvent("init", {
-      jobId: job._id,
+      jobId: job ? job._id : "demo_job_123",
       remainingCredits: req.remainingCredits,
     });
 
@@ -51,14 +54,16 @@ export const runWorkflowStream = async (req, res) => {
       emitStep,
     });
 
-    job.status = "completed";
-    job.finalReport = finalReport;
-    job.citations = citations;
-    job.steps = executionSteps;
-    await job.save();
+    if (job) {
+      job.status = "completed";
+      job.finalReport = finalReport;
+      job.citations = citations;
+      job.steps = executionSteps;
+      await job.save();
+    }
 
     sendEvent("complete", {
-      jobId: job._id,
+      jobId: job ? job._id : "demo_job_123",
       finalReport,
       citations,
     });
@@ -73,15 +78,17 @@ export const runWorkflowStream = async (req, res) => {
       await job.save();
     }
 
-    // Refund credits on engine failure
-    await User.findByIdAndUpdate(userId, { $inc: { creditBalance: cost } });
-    await CreditTransaction.create({
-      userId,
-      type: "JOB_REFUND",
-      amount: cost,
-      balanceAfter: (req.remainingCredits || 0) + cost,
-      description: `Refund for failed workflow execution: ${workflow}`,
-    });
+    if (mongoose.connection.readyState === 1) {
+      // Refund credits on engine failure
+      await User.findByIdAndUpdate(userId, { $inc: { creditBalance: cost } });
+      await CreditTransaction.create({
+        userId,
+        type: "JOB_REFUND",
+        amount: cost,
+        balanceAfter: (req.remainingCredits || 0) + cost,
+        description: `Refund for failed workflow execution: ${workflow}`,
+      });
+    }
 
     sendEvent("error", {
       message: "Agent execution failed. Credits refunded.",
@@ -93,6 +100,9 @@ export const runWorkflowStream = async (req, res) => {
 
 export const getJobHistory = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json({ success: true, jobs: [] });
+    }
     const jobs = await ResearchJob.find({ userId: req.user.id }).sort({
       createdAt: -1,
     });
@@ -104,6 +114,9 @@ export const getJobHistory = async (req, res) => {
 
 export const getJobById = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(404).json({ success: false, message: "Job not found" });
+    }
     const job = await ResearchJob.findOne({
       _id: req.params.id,
       userId: req.user.id,

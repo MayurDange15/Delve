@@ -55,13 +55,11 @@ export const createOrder = async (req, res) => {
     });
   } catch (error) {
     console.error("Razorpay Order Creation Error:", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to initiate order",
-        error: error.message,
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Failed to initiate order",
+      error: error.message,
+    });
   }
 };
 
@@ -77,7 +75,7 @@ export const handleWebhook = async (req, res) => {
 
   const expectedSignature = crypto
     .createHmac("sha256", webhookSecret)
-    .update(JSON.stringify(req.body))
+    .update(req.rawBody)
     .digest("hex");
 
   if (signature !== expectedSignature) {

@@ -1,5 +1,8 @@
 import jwt from "jsonwebtoken";
 
+const JWT_SECRET =
+  process.env.JWT_SECRET || "delve_development_secret_key_12345";
+
 export const protect = async (req, res, next) => {
   let token = req.cookies?.token;
 
@@ -14,7 +17,7 @@ export const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {

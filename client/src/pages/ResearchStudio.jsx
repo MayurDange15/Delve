@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 
@@ -117,17 +118,26 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 max-w-7xl mx-auto space-y-6 font-sans">
       {/* Header Bar */}
       <header className="flex justify-between items-center border-b border-slate-800 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-cyan-400">
-              auto_awesome
-            </span>
-            {t("appTitle")}
-          </h1>
-          <p className="text-sm text-slate-400">{t("subtitle")}</p>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition flex items-center justify-center"
+            title="Return to Home"
+          >
+            <span className="material-symbols-outlined text-lg">home</span>
+          </Link>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span className="material-symbols-outlined text-cyan-400">
+                auto_awesome
+              </span>
+              {t("appTitle")}
+            </h1>
+            <p className="text-xs text-slate-400">{t("subtitle")}</p>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -135,7 +145,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
             <span className="material-symbols-outlined text-amber-400 text-sm">
               bolt
             </span>
-            <span className="text-sm font-semibold text-slate-200">
+            <span className="text-xs font-semibold text-slate-200">
               {userBalance ?? 0} Credits
             </span>
           </div>
@@ -143,7 +153,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
           <select
             value={targetLang}
             onChange={(e) => changeLanguage(e.target.value)}
-            className="bg-slate-900 border border-slate-800 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="bg-slate-900 border border-slate-800 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
           >
             <option value="en">English</option>
             <option value="hi">हिंदी (Hindi)</option>
@@ -163,12 +173,12 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("queryPlaceholder")}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-4 pr-12 py-3 text-sm focus:outline-none focus:border-cyan-500 text-slate-100 placeholder-slate-500"
+            className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-4 pr-28 py-3 text-sm focus:outline-none focus:border-cyan-500 text-slate-100 placeholder-slate-500"
           />
           <button
             onClick={executePipeline}
             disabled={isStreaming || !query.trim()}
-            className="absolute right-2 top-2 bottom-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white px-4 rounded-md text-xs font-semibold flex items-center gap-1 transition"
+            className="absolute right-2 top-2 bottom-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white px-4 rounded-md text-xs font-semibold flex items-center gap-1.5 transition"
           >
             <span className="material-symbols-outlined text-sm">
               {isStreaming ? "sync" : "rocket_launch"}
@@ -216,7 +226,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
       {/* Main Studio Viewport */}
       <main className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Thought Stream Panel */}
-        <section className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[600px]">
+        <section className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-150">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
             <span className="material-symbols-outlined text-cyan-400 text-sm">
               schema
@@ -261,7 +271,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
         </section>
 
         {/* Final Synthesized Output Viewport */}
-        <section className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col h-[600px] overflow-hidden">
+        <section className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col h-150 overflow-hidden">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5 border-b border-slate-800 pb-2">
             <span className="material-symbols-outlined text-cyan-400 text-sm">
               article
@@ -294,7 +304,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
                     href={c.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[10px] bg-slate-950 border border-slate-800 text-cyan-400 px-2.5 py-1 rounded hover:border-cyan-500 transition truncate max-w-[200px]"
+                    className="text-[10px] bg-slate-950 border border-slate-800 text-cyan-400 px-2.5 py-1 rounded hover:border-cyan-500 transition truncate max-w-50"
                   >
                     {c.title}
                   </a>
