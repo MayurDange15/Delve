@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 
 export default function HomePage({ user, onLogin, onLogout }) {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export default function HomePage({ user, onLogin, onLogout }) {
       id: "biomedicalLit",
       title: "Biomedical Literature",
       cost: "10 Credits",
-      icon: "biomedical",
+      icon: "lab_profile",
       desc: "Targeted PubMed and clinical literature extraction with evidence scoring.",
     },
   ];
@@ -123,6 +124,17 @@ export default function HomePage({ user, onLogin, onLogout }) {
           <div className="flex items-center gap-3">
             {user ? (
               <div className="flex items-center gap-4">
+                {user.role === "admin" && (
+                  <Link
+                    to="/admin"
+                    className="bg-purple-950/80 hover:bg-purple-900 border border-purple-800 text-purple-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <span className="material-symbols-outlined text-sm">
+                      admin_panel_settings
+                    </span>
+                    Admin Panel
+                  </Link>
+                )}
                 <Link
                   to="/studio"
                   className="bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow-lg shadow-cyan-900/30"
@@ -174,7 +186,7 @@ export default function HomePage({ user, onLogin, onLogout }) {
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 text-xs font-medium"
           >
             <span className="material-symbols-outlined text-sm text-cyan-400">
-              sparkles
+              neurology
             </span>
             Next-Gen Autonomous Research Infrastructure
           </motion.div>
@@ -519,14 +531,18 @@ export default function HomePage({ user, onLogin, onLogout }) {
               <div className="relative flex py-1 items-center">
                 <div className="grow border-t border-slate-800"></div>
                 <span className="shrink mx-2 text-[10px] uppercase text-slate-500 font-semibold">
-                  Or Google Auth
+                  Or Google Sign-In
                 </span>
                 <div className="grow border-t border-slate-800"></div>
               </div>
 
-              <div className="text-center text-xs text-slate-400 p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                Google Client ID can be configured in <code>.env</code>.
-              </div>
+              <GoogleSignInButton
+                onAuthSuccess={(userData) => {
+                  onLogin(userData);
+                  setIsAuthModalOpen(false);
+                  navigate("/studio");
+                }}
+              />
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,7 +12,7 @@ const WORKFLOWS = [
     id: "biomedicalLit",
     label: "Biomedical Lit",
     cost: 10,
-    icon: "biomedical",
+    icon: "lab_profile",
   },
   { id: "paperRank", label: "PaperRank", cost: 10, icon: "leaderboard" },
   { id: "codeAuditReplication", label: "Code Audit", cost: 15, icon: "code" },
@@ -38,6 +38,13 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
   const [finalReport, setFinalReport] = useState("");
   const [citations, setCitations] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [currentCredits, setCurrentCredits] = useState(userBalance ?? 100);
+
+  useEffect(() => {
+    if (userBalance !== undefined) {
+      setCurrentCredits(userBalance);
+    }
+  }, [userBalance]);
 
   const changeLanguage = (lang) => {
     setTargetLang(lang);
@@ -94,8 +101,11 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
             const data = JSON.parse(rawData);
 
             if (eventType === "init") {
-              if (onBalanceUpdate && data.remainingCredits !== undefined) {
-                onBalanceUpdate(data.remainingCredits);
+              if (data.remainingCredits !== undefined) {
+                setCurrentCredits(data.remainingCredits);
+                if (onBalanceUpdate) {
+                  onBalanceUpdate(data.remainingCredits);
+                }
               }
             } else if (eventType === "step") {
               setThoughtSteps((prev) => [...prev, data]);
@@ -146,7 +156,7 @@ export default function ResearchStudio({ userBalance, onBalanceUpdate }) {
               bolt
             </span>
             <span className="text-xs font-semibold text-slate-200">
-              {userBalance ?? 0} Credits
+              {currentCredits} Credits
             </span>
           </div>
 

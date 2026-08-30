@@ -16,9 +16,11 @@ export const WORKFLOW_COSTS = {
   groundedQA: 2,
 };
 
+const inMemoryDemoBalances = new Map();
+
 export const checkAndDeductCredits = async (req, res, next) => {
   const { workflow } = req.body;
-  const userId = req.user?.id;
+  const userId = req.user?.id || "demo_user";
 
   if (!workflow || !WORKFLOW_COSTS[workflow]) {
     return res.status(400).json({
@@ -29,10 +31,31 @@ export const checkAndDeductCredits = async (req, res, next) => {
 
   const cost = WORKFLOW_COSTS[workflow];
 
-  // If MongoDB is not connected (e.g. running without MONGO_URI in demo mode)
+  // If MongoDB is not connected (e.g. running in demo/offline mode before .env)
   if (mongoose.connection.readyState !== 1) {
+    const currentBalance = inMemoryDemoBalances.has(userId)
+      ? inMemoryDemoBalances.get(userId)
+      : 100;
+
+    if (currentBalance < cost) {
+      return res.status(402).json({
+        success: false,
+        message: "Insufficient credit balance in demo session.",
+        requiredCredits: cost,
+        currentBalance,
+        rechargeTiers: [
+          { name: "Starter", priceINR: 499, priceUSD: 7, credits: 200 },
+          { name: "Pro", priceINR: 1499, priceUSD: 20, credits: 750 },
+          { name: "Scholar", priceINR: 2999, priceUSD: 40, credits: 1800 },
+        ],
+      });
+    }
+
+    const newBalance = currentBalance - cost;
+    inMemoryDemoBalances.set(userId, newBalance);
+
     req.deductedCost = cost;
-    req.remainingCredits = 100 - cost;
+    req.remainingCredits = newBalance;
     return next();
   }
 

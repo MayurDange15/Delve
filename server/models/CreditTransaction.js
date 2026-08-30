@@ -16,6 +16,8 @@ const creditTransactionSchema = new mongoose.Schema(
         "JOB_DEDUCTION",
         "RECHARGE_PURCHASE",
         "JOB_REFUND",
+        "ADMIN_GRANT",
+        "ADMIN_DEDUCT",
       ],
     },
     amount: {

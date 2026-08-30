@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 // Code splitting / Lazy loading route components to reduce initial bundle size
 const HomePage = lazy(() => import("./pages/HomePage"));
 const ResearchStudio = lazy(() => import("./pages/ResearchStudio"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 const LoadingFallback = () => (
   <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center text-xs">
@@ -50,16 +51,18 @@ export default function App() {
   };
 
   const handleBalanceUpdate = (newBalance) => {
-    if (user) {
-      setUser((prev) => ({ ...prev, creditBalance: newBalance }));
-    }
+    setUser((prev) =>
+      prev
+        ? { ...prev, creditBalance: newBalance }
+        : { creditBalance: newBalance, displayName: "Demo User", isDemo: true },
+    );
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center text-xs">
         <span className="material-symbols-outlined animate-spin text-cyan-400 text-2xl mr-2">
-          sync
+          cached
         </span>
         Initializing Delve...
       </div>
@@ -89,6 +92,7 @@ export default function App() {
               />
             }
           />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
